@@ -1,0 +1,1806 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>FOKUS</title>
+  <style>
+    /* =========================================================
+       DESIGN TOKENS — TRUE AMOLED BLACK & DEEP MIDNIGHT NAVY
+       ========================================================= */
+    :root {
+      --bg: #000000;
+      --surface: #070E1A;
+      --surface-hover: #0C182D;
+      --ink: #F1F5F9;
+      --ink-dark: #050B14;
+      --stone: #7D90AB;
+      --stone-dim: #475973;
+      --hairline: rgba(56, 114, 200, 0.22);
+      --hairline-strong: #172A4A;
+
+      --cobalt: #3B82F6;
+      --sky: #60A5FA;
+      --cobalt-soft: rgba(59, 130, 246, 0.14);
+
+      --teal: #2DD4BF;
+      --ice: #38BDF8;
+      --teal-soft: rgba(45, 212, 191, 0.14);
+      --navy-overlay: #040B16;
+
+      --accent: var(--cobalt);
+      --accent-hi: var(--sky);
+      --accent-soft: var(--cobalt-soft);
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --ease-calm: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    body.tone-sage {
+      --accent: var(--teal);
+      --accent-hi: var(--ice);
+      --accent-soft: var(--teal-soft);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* =========================================================
+       APP SHELL & DISTRACTION-FREE TRANSITIONS
+       ========================================================= */
+    .app-shell {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      max-width: 460px;
+      height: 100dvh;
+      margin: 0 auto;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      padding-left: env(safe-area-inset-left, 0px);
+      padding-right: env(safe-area-inset-right, 0px);
+    }
+
+    .chrome-fade {
+      transition: opacity 0.45s var(--ease-calm);
+      will-change: opacity;
+    }
+
+    body.gaze-immersive .chrome-fade {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* =========================================================
+       TOP BAR — MINIMALIST WORDMARK & HARDWARE TOGGLES
+       ========================================================= */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 22px 10px;
+      flex-shrink: 0;
+      z-index: 10;
+    }
+
+    .wordmark {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      color: var(--ink);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .wake-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 8px;
+      height: 32px;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--stone);
+      opacity: 0.45;
+      transition: opacity 0.3s ease, color 0.3s ease;
+    }
+
+    .wake-indicator.active {
+      opacity: 1;
+      color: var(--ink);
+    }
+
+    .wake-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background-color: var(--stone);
+      transition: background-color 0.3s ease;
+    }
+
+    .wake-indicator.active .wake-dot {
+      background-color: var(--accent);
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--stone);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .icon-btn.active {
+      color: var(--ink);
+      border-color: var(--hairline);
+      background-color: var(--surface);
+    }
+
+    .icon-btn svg {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.65;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* =========================================================
+       MAIN QUIET CANVAS
+       ========================================================= */
+    .canvas {
+      position: relative;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 24px;
+      min-height: 0;
+    }
+
+    .view {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+      gap: 28px;
+    }
+
+    .view.active {
+      display: flex;
+    }
+
+    .micro-label {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--stone);
+      text-align: center;
+    }
+
+    .micro-label.accent {
+      color: var(--accent);
+    }
+
+    .quiet-note {
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--stone);
+      text-align: center;
+      line-height: 1.5;
+      max-width: 280px;
+    }
+
+    /* =========================================================
+       INLINE SEGMENTED PILL SELECTORS (IDLE/PAUSED ONLY)
+       ========================================================= */
+    .pill-group {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px;
+      border-radius: 999px;
+      background-color: var(--surface);
+      border: 1px solid var(--hairline);
+      gap: 2px;
+      transition: opacity 0.3s var(--ease-calm);
+    }
+
+    .pill-opt {
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--stone);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .pill-opt.selected {
+      background-color: var(--surface-hover);
+      color: var(--ink);
+      box-shadow: inset 0 0 0 1px var(--hairline);
+    }
+
+    /* =========================================================
+       STEP 01 — NAPAS (CONCENTRIC GEOMETRIC INSTRUMENT + RING)
+       ========================================================= */
+    .breath-instrument {
+      position: relative;
+      width: 244px;
+      height: 244px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .breath-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+      pointer-events: none;
+    }
+
+    .breath-track {
+      fill: none;
+      stroke: var(--hairline-strong);
+      stroke-width: 2;
+    }
+
+    .breath-progress {
+      fill: none;
+      stroke: var(--accent-hi);
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      transition: stroke 0.4s ease;
+    }
+
+    .breath-mid-ring {
+      position: absolute;
+      inset: 24px;
+      border-radius: 50%;
+      border: 1px solid var(--hairline);
+    }
+
+    .breath-core {
+      position: absolute;
+      width: 204px;
+      height: 204px;
+      border-radius: 50%;
+      background-color: var(--accent-soft);
+      border: 1.5px solid var(--accent);
+      transform: scale(0.48);
+      will-change: transform, opacity;
+      transition: border-color 0.45s ease, background-color 0.45s ease;
+    }
+
+    .breath-readout {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      pointer-events: none;
+    }
+
+    .breath-figure {
+      font-size: 56px;
+      font-weight: 300;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .breath-denom {
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--stone);
+      letter-spacing: 0.06em;
+    }
+
+    .step1-footer-slot {
+      min-height: 44px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    /* =========================================================
+       STEP 02 — TATAP (LARGE PRECISION FOCAL ANCHOR)
+       ========================================================= */
+    .gaze-tap-area {
+      position: relative;
+      width: 100%;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      cursor: pointer;
+    }
+
+    .gaze-reticle {
+      position: relative;
+      width: min(68vw, 270px);
+      height: min(68vw, 270px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .gaze-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .gaze-track {
+      fill: none;
+      stroke: #12213A;
+      stroke-width: 2;
+    }
+
+    .gaze-progress {
+      fill: none;
+      stroke: var(--sky);
+      stroke-width: 2.5;
+      stroke-linecap: round;
+    }
+
+    /* Geometric fixation anchor — sizes controlled via CSS variables */
+    .gaze-anchor {
+      --disc-size: 44px;
+      --guide-size: 88px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: var(--guide-size);
+      height: var(--guide-size);
+    }
+
+    .gaze-anchor[data-size="md"] {
+      --disc-size: 28px;
+      --guide-size: 60px;
+    }
+
+    .gaze-anchor[data-size="lg"] {
+      --disc-size: 44px;
+      --guide-size: 88px;
+    }
+
+    .gaze-anchor[data-size="xl"] {
+      --disc-size: 68px;
+      --guide-size: 124px;
+    }
+
+    .gaze-guide-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 1px solid rgba(96, 165, 250, 0.32);
+      transition: width 0.22s var(--ease-calm), height 0.22s var(--ease-calm);
+    }
+
+    .gaze-core {
+      position: relative;
+      width: var(--disc-size);
+      height: var(--disc-size);
+      border-radius: 50%;
+      background-color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: width 0.22s var(--ease-calm), height 0.22s var(--ease-calm),
+                  background-color 0.22s var(--ease-calm), border-width 0.22s var(--ease-calm);
+    }
+
+    /* Tiny center pinhole so the eye locks dead-center without Troxler drift */
+    .gaze-pinhole {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background-color: var(--bg);
+      transition: width 0.22s var(--ease-calm), height 0.22s var(--ease-calm), background-color 0.22s ease;
+    }
+
+    /* Alternate target style: Cincin (thick high-contrast bullseye ring) */
+    .gaze-anchor[data-style="ring"] .gaze-core {
+      background-color: transparent;
+      border: 5px solid var(--ink);
+    }
+
+    .gaze-anchor[data-style="ring"] .gaze-pinhole {
+      width: 6px;
+      height: 6px;
+      background-color: var(--sky);
+    }
+
+    .gaze-countdown {
+      font-size: 18px;
+      font-weight: 400;
+      letter-spacing: 0.08em;
+      color: var(--stone);
+      transition: opacity 0.45s var(--ease-calm);
+    }
+
+    body.gaze-immersive .gaze-countdown {
+      opacity: 0.28;
+    }
+
+    .gaze-active-hint {
+      position: absolute;
+      bottom: 4px;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: var(--stone);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.45s var(--ease-calm);
+    }
+
+    body.gaze-immersive .gaze-active-hint {
+      opacity: 0.35;
+    }
+
+    .gaze-config-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin-top: 2px;
+    }
+
+    .gaze-config-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    /* =========================================================
+       STEP 03 — BELAJAR (EDITORIAL STOPWATCH + MICRO-BREAK)
+       ========================================================= */
+    .study-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      max-width: 300px;
+      gap: 16px;
+    }
+
+    .study-clock {
+      font-size: 68px;
+      font-weight: 300;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+    }
+
+    .study-progress-wrap {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hairline-bar {
+      width: 100%;
+      height: 2px;
+      background-color: var(--hairline);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .hairline-fill {
+      width: 100%;
+      height: 100%;
+      background-color: var(--cobalt);
+      transform-origin: left center;
+      transform: scaleX(0);
+      will-change: transform;
+    }
+
+    .study-next-btn {
+      background: transparent;
+      border: none;
+      color: var(--stone);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 400;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      padding: 4px 8px;
+    }
+
+    .study-controls-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      margin-top: 8px;
+    }
+
+    .text-link-btn {
+      background: transparent;
+      border: none;
+      color: var(--stone);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 6px 12px;
+      cursor: pointer;
+      border-bottom: 1px solid var(--hairline);
+      transition: color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .text-link-btn:active {
+      color: var(--ink);
+      border-color: var(--ink);
+    }
+
+    .study-stat-foot {
+      position: absolute;
+      bottom: 8px;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--stone);
+    }
+
+    /* =========================================================
+       BOTTOM THUMB-ZONE CONTROLS + SEGMENTED NAV
+       ========================================================= */
+    .bottom-dock {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 8px 22px 14px;
+      flex-shrink: 0;
+      z-index: 10;
+    }
+
+    .action-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      flex: 1;
+      height: 52px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background-color: var(--ink);
+      color: var(--ink-dark);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      transition: transform 0.12s var(--ease-calm), opacity 0.15s ease,
+                  background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .btn-primary.is-running {
+      background-color: var(--surface-hover);
+      color: var(--ink);
+      border-color: var(--hairline-strong);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.985);
+      opacity: 0.9;
+    }
+
+    .btn-ghost {
+      height: 52px;
+      padding: 0 20px;
+      border-radius: 999px;
+      border: 1px solid var(--hairline-strong);
+      background-color: var(--surface);
+      color: var(--stone);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .btn-ghost:active {
+      color: var(--ink);
+      border-color: var(--sky);
+      transform: scale(0.98);
+    }
+
+    /* Segmented 3-step bottom navigation */
+    .bottom-nav {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 4px;
+      border-radius: 16px;
+      background-color: var(--surface);
+      border: 1px solid var(--hairline);
+    }
+
+    .nav-item {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 42px;
+      border-radius: 12px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--stone);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .nav-item .nav-num {
+      font-size: 10px;
+      opacity: 0.65;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .nav-item.active {
+      background-color: var(--surface-hover);
+      border-color: var(--hairline);
+      color: var(--ink);
+    }
+
+    .nav-item.active .nav-num {
+      color: var(--accent-hi);
+      opacity: 1;
+    }
+
+    /* =========================================================
+       FULL-SCREEN MICRO-BREAK OVERLAY (JEDA 15 DETIK)
+       ========================================================= */
+    .break-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background-color: var(--navy-overlay);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 28px;
+      gap: 24px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.45s var(--ease-calm);
+      will-change: opacity;
+    }
+
+    .break-overlay.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .break-ring-wrap {
+      position: relative;
+      width: 210px;
+      height: 210px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .break-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .break-track {
+      fill: none;
+      stroke: rgba(45, 212, 191, 0.16);
+      stroke-width: 2;
+    }
+
+    .break-progress {
+      fill: none;
+      stroke: var(--teal);
+      stroke-width: 2.5;
+      stroke-linecap: round;
+    }
+
+    .break-count {
+      position: relative;
+      font-size: 64px;
+      font-weight: 300;
+      line-height: 1;
+      color: var(--ink);
+      letter-spacing: -0.03em;
+    }
+
+    .break-copy {
+      font-size: 15px;
+      font-weight: 400;
+      color: var(--ice);
+      text-align: center;
+      line-height: 1.55;
+      max-width: 280px;
+    }
+
+    .break-skip {
+      position: absolute;
+      bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+      background: var(--surface);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      color: var(--stone);
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- TOP BAR -->
+    <header class="topbar chrome-fade">
+      <div class="wordmark">FOKUS</div>
+      <div class="topbar-actions">
+        <div class="wake-indicator" id="wakeIndicator" title="Layar tetap menyala saat sesi aktif">
+          <span class="wake-dot"></span>
+          <span>Layar</span>
+        </div>
+        <button type="button" class="icon-btn active" id="btnSound" aria-label="Suara" aria-pressed="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          </svg>
+        </button>
+        <button type="button" class="icon-btn active" id="btnVibrate" aria-label="Getar" aria-pressed="true">
+          <svg viewBox="0 0 24 24">
+            <rect x="7" y="4" width="10" height="16" rx="2"></rect>
+            <path d="M3 9v6"></path>
+            <path d="M21 9v6"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN QUIET CANVAS -->
+    <main class="canvas">
+
+      <!-- STEP 01: NAPAS -->
+      <section class="view active" id="view1" aria-label="Tahap 1: Napas">
+        <div class="micro-label" id="s1PhaseLabel">SIAP · 31 NAPAS + 15D TAHAN</div>
+
+        <div class="breath-instrument">
+          <svg class="breath-svg" viewBox="0 0 244 244" aria-hidden="true">
+            <circle class="breath-track" cx="122" cy="122" r="116"></circle>
+            <circle class="breath-progress" id="breathRing" cx="122" cy="122" r="116"
+              stroke-dasharray="728.85" stroke-dashoffset="728.85"></circle>
+          </svg>
+          <div class="breath-mid-ring"></div>
+          <div class="breath-core" id="breathCore"></div>
+          <div class="breath-readout">
+            <div class="breath-figure tabular" id="s1Figure">0</div>
+            <div class="breath-denom tabular" id="s1Denom">dari 31</div>
+          </div>
+        </div>
+
+        <div class="step1-footer-slot">
+          <div class="pill-group" id="pacePills" role="radiogroup" aria-label="Ritme Napas">
+            <button type="button" class="pill-opt" data-ms="1600">Cepat (1.6d)</button>
+            <button type="button" class="pill-opt selected" data-ms="2200">Sedang (2.2d)</button>
+            <button type="button" class="pill-opt" data-ms="3000">Tenang (3.0d)</button>
+          </div>
+          <p class="quiet-note" id="s1Note">Duduk tegak, tarik dan hembus mengikuti lingkaran.</p>
+        </div>
+      </section>
+
+      <!-- STEP 02: TATAP -->
+      <section class="view" id="view2" aria-label="Tahap 2: Tatap">
+        <div class="gaze-tap-area" id="gazeTapArea">
+          <div class="micro-label chrome-fade" id="s2Label">FIKSASI VISUAL · 30 DETIK</div>
+
+          <div class="gaze-reticle">
+            <svg class="gaze-svg" viewBox="0 0 260 260" aria-hidden="true">
+              <circle class="gaze-track" cx="130" cy="130" r="122"></circle>
+              <circle class="gaze-progress" id="gazeRing" cx="130" cy="130" r="122"
+                stroke-dasharray="766.55" stroke-dashoffset="0"></circle>
+            </svg>
+            <div class="gaze-anchor" id="gazeAnchor" data-size="lg" data-style="disc">
+              <div class="gaze-guide-ring"></div>
+              <div class="gaze-core">
+                <div class="gaze-pinhole"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="gaze-countdown tabular" id="s2Countdown">30d</div>
+
+          <div class="gaze-config-stack chrome-fade" id="s2Config">
+            <div class="gaze-config-row">
+              <div class="pill-group" id="gazeSizePills" role="radiogroup" aria-label="Ukuran Titik">
+                <button type="button" class="pill-opt" data-size="md">Sedang</button>
+                <button type="button" class="pill-opt selected" data-size="lg">Besar</button>
+                <button type="button" class="pill-opt" data-size="xl">Ekstra</button>
+              </div>
+              <div class="pill-group" id="gazeStylePills" role="radiogroup" aria-label="Gaya Target">
+                <button type="button" class="pill-opt selected" data-style="disc">Bulat</button>
+                <button type="button" class="pill-opt" data-style="ring">Cincin</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="gaze-active-hint">Ketuk layar untuk jeda</div>
+        </div>
+      </section>
+
+      <!-- STEP 03: BELAJAR -->
+      <section class="view" id="view3" aria-label="Tahap 3: Belajar">
+        <div class="study-center">
+          <div class="micro-label" id="s3Label">SESI BELAJAR</div>
+          <div class="study-clock tabular" id="s3Clock">00:00</div>
+
+          <div class="study-progress-wrap">
+            <div class="hairline-bar">
+              <div class="hairline-fill" id="s3ProgressFill"></div>
+            </div>
+            <button type="button" class="study-next-btn tabular" id="s3NextLabel">
+              Jeda otomatis setiap 5–10 menit
+            </button>
+          </div>
+
+          <div class="study-controls-meta" id="s3IdleControls">
+            <div class="pill-group" id="gapPills" role="radiogroup" aria-label="Interval Jeda">
+              <button type="button" class="pill-opt selected" data-gap="random">Acak 5–10m</button>
+              <button type="button" class="pill-opt" data-gap="300">5 mnt</button>
+              <button type="button" class="pill-opt" data-gap="420">7 mnt</button>
+              <button type="button" class="pill-opt" data-gap="600">10 mnt</button>
+            </div>
+            <button type="button" class="text-link-btn" id="btnTestBreak">Uji Jeda 15d</button>
+          </div>
+        </div>
+
+        <div class="study-stat-foot tabular" id="s3Stat">Jeda selesai: 0</div>
+      </section>
+
+    </main>
+
+    <!-- BOTTOM DOCK: THUMB CONTROLS + 3-STEP NAV -->
+    <footer class="bottom-dock chrome-fade">
+      <div class="action-row">
+        <button type="button" class="btn-primary" id="btnPrimary">Mulai</button>
+        <button type="button" class="btn-ghost hidden" id="btnSecondary">Reset</button>
+      </div>
+
+      <nav class="bottom-nav" aria-label="Navigasi Tahap">
+        <button type="button" class="nav-item active" data-step="1">
+          <span class="nav-num">01</span><span>Napas</span>
+        </button>
+        <button type="button" class="nav-item" data-step="2">
+          <span class="nav-num">02</span><span>Tatap</span>
+        </button>
+        <button type="button" class="nav-item" data-step="3">
+          <span class="nav-num">03</span><span>Belajar</span>
+        </button>
+      </nav>
+    </footer>
+  </div>
+
+  <!-- FULL-SCREEN MICRO-BREAK OVERLAY (JEDA 15 DETIK) -->
+  <div class="break-overlay" id="breakOverlay" aria-hidden="true">
+    <div class="micro-label accent">JEDA MIKRO</div>
+    <div class="break-ring-wrap">
+      <svg class="break-svg" viewBox="0 0 210 210" aria-hidden="true">
+        <circle class="break-track" cx="105" cy="105" r="98"></circle>
+        <circle class="break-progress" id="breakRing" cx="105" cy="105" r="98"
+          stroke-dasharray="615.75" stroke-dashoffset="0"></circle>
+      </svg>
+      <div class="break-count tabular" id="breakCount">15</div>
+    </div>
+    <p class="break-copy">Jeda Mikro — Istirahatkan Mata &amp; Pikiran</p>
+    <button type="button" class="break-skip" id="btnSkipBreak">Lewati</button>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* =========================================================
+         1. ORGANIC WEB AUDIO ENGINE (SINGING BOWL / SOFT MARIMBA)
+         ========================================================= */
+      const AudioSynth = {
+        ctx: null,
+        enabled: true,
+
+        unlock() {
+          if (!this.enabled) return null;
+          if (!this.ctx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return null;
+            this.ctx = new Ctx();
+          }
+          if (this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+          return this.ctx;
+        },
+
+        // Warm harmonic tone with gentle exponential decay
+        bell(freq, duration = 1.4, delay = 0, gainPeak = 0.12) {
+          const ctx = this.unlock();
+          if (!ctx) return;
+          try {
+            const t0 = ctx.currentTime + delay;
+            const osc1 = ctx.createOscillator();
+            const osc2 = ctx.createOscillator();
+            const g1 = ctx.createGain();
+            const g2 = ctx.createGain();
+
+            osc1.type = 'sine';
+            osc1.frequency.setValueAtTime(freq, t0);
+            osc2.type = 'sine';
+            osc2.frequency.setValueAtTime(freq * 2, t0);
+
+            g1.gain.setValueAtTime(0.0001, t0);
+            g1.gain.exponentialRampToValueAtTime(gainPeak, t0 + 0.03);
+            g1.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
+
+            g2.gain.setValueAtTime(0.0001, t0);
+            g2.gain.exponentialRampToValueAtTime(gainPeak * 0.22, t0 + 0.02);
+            g2.gain.exponentialRampToValueAtTime(0.0001, t0 + duration * 0.55);
+
+            osc1.connect(g1);
+            g1.connect(ctx.destination);
+            osc2.connect(g2);
+            g2.connect(ctx.destination);
+
+            osc1.start(t0);
+            osc2.start(t0);
+            osc1.stop(t0 + duration + 0.05);
+            osc2.stop(t0 + duration + 0.05);
+          } catch (_) {}
+        },
+
+        cueSoft() {
+          this.bell(432, 1.1, 0, 0.11);
+        },
+
+        cueTransition() {
+          this.bell(396, 1.3, 0, 0.11);
+          this.bell(528, 1.5, 0.22, 0.10);
+        },
+
+        cueComplete() {
+          this.bell(396, 1.2, 0, 0.10);
+          this.bell(495, 1.3, 0.18, 0.10);
+          this.bell(594, 1.8, 0.36, 0.11);
+        }
+      };
+
+      /* =========================================================
+         2. HAPTICS & SCREEN WAKE LOCK
+         ========================================================= */
+      const Haptic = {
+        enabled: true,
+        tap(pattern = 25) {
+          if (!this.enabled || !('vibrate' in navigator)) return;
+          try { navigator.vibrate(pattern); } catch (_) {}
+        }
+      };
+
+      const wakeEl = document.getElementById('wakeIndicator');
+      const WakeLock = {
+        sentinel: null,
+        wanted: false,
+
+        async acquire() {
+          this.wanted = true;
+          if (!('wakeLock' in navigator) || this.sentinel) return;
+          try {
+            this.sentinel = await navigator.wakeLock.request('screen');
+            wakeEl.classList.add('active');
+            this.sentinel.addEventListener('release', () => {
+              this.sentinel = null;
+              wakeEl.classList.remove('active');
+            });
+          } catch (_) {}
+        },
+
+        async release() {
+          this.wanted = false;
+          wakeEl.classList.remove('active');
+          if (!this.sentinel) return;
+          try { await this.sentinel.release(); } catch (_) {}
+          this.sentinel = null;
+        }
+      };
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && WakeLock.wanted) {
+          WakeLock.acquire();
+        }
+      });
+
+      /* =========================================================
+         3. DOM CACHE & HELPERS
+         ========================================================= */
+      const dom = {
+        body: document.body,
+        btnSound: document.getElementById('btnSound'),
+        btnVibrate: document.getElementById('btnVibrate'),
+        btnPrimary: document.getElementById('btnPrimary'),
+        btnSecondary: document.getElementById('btnSecondary'),
+        navItems: Array.from(document.querySelectorAll('.nav-item')),
+        views: {
+          1: document.getElementById('view1'),
+          2: document.getElementById('view2'),
+          3: document.getElementById('view3')
+        },
+
+        // Step 1
+        s1PhaseLabel: document.getElementById('s1PhaseLabel'),
+        breathRing: document.getElementById('breathRing'),
+        breathCore: document.getElementById('breathCore'),
+        s1Figure: document.getElementById('s1Figure'),
+        s1Denom: document.getElementById('s1Denom'),
+        pacePills: document.getElementById('pacePills'),
+        paceBtns: Array.from(document.querySelectorAll('#pacePills .pill-opt')),
+        s1Note: document.getElementById('s1Note'),
+
+        // Step 2
+        gazeTapArea: document.getElementById('gazeTapArea'),
+        s2Label: document.getElementById('s2Label'),
+        gazeRing: document.getElementById('gazeRing'),
+        gazeAnchor: document.getElementById('gazeAnchor'),
+        s2Countdown: document.getElementById('s2Countdown'),
+        s2Config: document.getElementById('s2Config'),
+        gazeSizeBtns: Array.from(document.querySelectorAll('#gazeSizePills .pill-opt')),
+        gazeStyleBtns: Array.from(document.querySelectorAll('#gazeStylePills .pill-opt')),
+
+        // Step 3
+        s3Label: document.getElementById('s3Label'),
+        s3Clock: document.getElementById('s3Clock'),
+        s3ProgressFill: document.getElementById('s3ProgressFill'),
+        s3NextLabel: document.getElementById('s3NextLabel'),
+        s3IdleControls: document.getElementById('s3IdleControls'),
+        gapBtns: Array.from(document.querySelectorAll('#gapPills .pill-opt')),
+        btnTestBreak: document.getElementById('btnTestBreak'),
+        s3Stat: document.getElementById('s3Stat'),
+
+        // Break Overlay
+        breakOverlay: document.getElementById('breakOverlay'),
+        breakCount: document.getElementById('breakCount'),
+        breakRing: document.getElementById('breakRing'),
+        btnSkipBreak: document.getElementById('btnSkipBreak')
+      };
+
+      const textCache = {};
+      function setText(key, el, val) {
+        if (textCache[key] !== val) {
+          textCache[key] = val;
+          el.textContent = val;
+        }
+      }
+
+      function formatMMSS(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        const r = s % 60;
+        const mm = String(m).padStart(2, '0');
+        const ss = String(r).padStart(2, '0');
+        return h > 0 ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
+      }
+
+      function formatCompactDuration(sec) {
+        const s = Math.max(0, Math.ceil(sec));
+        const m = Math.floor(s / 60);
+        const r = s % 60;
+        if (m === 0) return `${r}d`;
+        return `${m}m ${String(r).padStart(2, '0')}d`;
+      }
+
+      /* =========================================================
+         4. STATE MACHINE
+         ========================================================= */
+      const BREATH_TARGET = 31;
+      const BREATH_CIRC = 2 * Math.PI * 116; // 728.8495
+      const HOLD_MS = 15000;
+      const GAZE_MS = 30000;
+      const GAZE_CIRC = 2 * Math.PI * 122; // 766.5486
+      const BREAK_MS = 15000;
+      const BREAK_CIRC = 2 * Math.PI * 98; // 615.7521
+
+      const state = {
+        step: 1,
+        rafId: null,
+        intervalId: null,
+
+        s1: {
+          status: 'idle', // idle | breathing | paused_breath | holding | paused_hold | done
+          cycleMs: 2200,
+          startTs: 0,
+          elapsedMs: 0
+        },
+
+        s2: {
+          status: 'idle', // idle | running | paused | done
+          startTs: 0,
+          elapsedMs: 0
+        },
+
+        s3: {
+          status: 'idle', // idle | studying | paused | break
+          gapMode: 'random', // 'random' | 300 | 420 | 600
+          showCountdownText: true,
+          studyStartTs: 0,
+          studyElapsedMs: 0,
+          sinceBreakMs: 0,
+          nextBreakMs: 0,
+          breakStartTs: 0,
+          breaksDone: 0
+        }
+      };
+
+      function stopLoops() {
+        if (state.rafId !== null) {
+          cancelAnimationFrame(state.rafId);
+          state.rafId = null;
+        }
+        if (state.intervalId !== null) {
+          clearInterval(state.intervalId);
+          state.intervalId = null;
+        }
+      }
+
+      function pickBreakIntervalMs() {
+        if (state.s3.gapMode === 'random') {
+          return Math.floor(300 + Math.random() * 301) * 1000; // 5m - 10m
+        }
+        return Number(state.s3.gapMode) * 1000;
+      }
+
+      function resetStep1() {
+        state.s1.status = 'idle';
+        state.s1.elapsedMs = 0;
+        state.s1.startTs = 0;
+        dom.breathCore.style.transform = 'scale(0.48)';
+        dom.breathRing.style.strokeDashoffset = String(BREATH_CIRC);
+      }
+
+      function resetStep2() {
+        state.s2.status = 'idle';
+        state.s2.elapsedMs = 0;
+        state.s2.startTs = 0;
+        dom.body.classList.remove('gaze-immersive');
+        dom.gazeRing.style.strokeDashoffset = '0';
+      }
+
+      function resetStep3() {
+        state.s3.status = 'idle';
+        state.s3.studyStartTs = 0;
+        state.s3.studyElapsedMs = 0;
+        state.s3.sinceBreakMs = 0;
+        state.s3.nextBreakMs = 0;
+        state.s3.breakStartTs = 0;
+        state.s3.breaksDone = 0;
+        dom.s3ProgressFill.style.transform = 'scaleX(0)';
+        hideBreakOverlay();
+      }
+
+      function switchStep(nextStep) {
+        if (state.step === nextStep) return;
+        stopLoops();
+        WakeLock.release();
+        dom.body.classList.remove('tone-sage', 'gaze-immersive');
+        resetStep1();
+        resetStep2();
+        resetStep3();
+
+        state.step = nextStep;
+        dom.navItems.forEach(item => {
+          item.classList.toggle('active', Number(item.dataset.step) === nextStep);
+        });
+        Object.keys(dom.views).forEach(k => {
+          dom.views[k].classList.toggle('active', Number(k) === nextStep);
+        });
+        renderUI();
+      }
+
+      /* =========================================================
+         5. STEP 01 ENGINE — NAPAS 31x + TAHAN 15 DETIK
+         ========================================================= */
+      function loopStep1() {
+        const s1 = state.s1;
+        const now = Date.now();
+
+        if (s1.status === 'breathing') {
+          const total = s1.elapsedMs + (now - s1.startTs);
+          const count = Math.floor(total / s1.cycleMs);
+
+          if (count >= BREATH_TARGET) {
+            s1.status = 'holding';
+            s1.elapsedMs = 0;
+            s1.startTs = now;
+            dom.body.classList.add('tone-sage');
+            dom.breathCore.style.transform = 'scale(0.60)';
+            dom.breathRing.style.strokeDashoffset = '0';
+            AudioSynth.cueTransition();
+            Haptic.tap([35, 60, 35]);
+            renderUI();
+          } else {
+            const p = (total % s1.cycleMs) / s1.cycleMs;
+            const inhaling = p < 0.5;
+            const norm = inhaling ? (p * 2) : (1 - (p - 0.5) * 2);
+            const eased = 0.5 - 0.5 * Math.cos(norm * Math.PI);
+            const scale = 0.48 + eased * 0.52;
+            const overallProgress = Math.min(1, total / (BREATH_TARGET * s1.cycleMs));
+
+            dom.breathCore.style.transform = `scale(${scale.toFixed(4)})`;
+            dom.breathRing.style.strokeDashoffset = (BREATH_CIRC * (1 - overallProgress)).toFixed(2);
+            setText('s1Phase', dom.s1PhaseLabel, inhaling ? 'TARIK' : 'HEMBUS');
+            setText('s1Fig', dom.s1Figure, String(count + 1));
+            setText('s1Den', dom.s1Denom, `dari ${BREATH_TARGET}`);
+          }
+          state.rafId = requestAnimationFrame(loopStep1);
+          return;
+        }
+
+        if (s1.status === 'holding') {
+          const holdElapsed = s1.elapsedMs + (now - s1.startTs);
+          const remMs = HOLD_MS - holdElapsed;
+
+          if (remMs <= 0) {
+            stopLoops();
+            s1.status = 'done';
+            dom.breathRing.style.strokeDashoffset = '0';
+            WakeLock.release();
+            AudioSynth.cueComplete();
+            Haptic.tap([40, 70, 60]);
+            renderUI();
+            return;
+          }
+
+          const holdProgress = Math.min(1, holdElapsed / HOLD_MS);
+          dom.breathRing.style.strokeDashoffset = (BREATH_CIRC * holdProgress).toFixed(2);
+          setText('s1Phase', dom.s1PhaseLabel, 'TAHAN NAPAS');
+          setText('s1Fig', dom.s1Figure, (remMs / 1000).toFixed(1));
+          setText('s1Den', dom.s1Denom, 'detik tersisa');
+          state.rafId = requestAnimationFrame(loopStep1);
+        }
+      }
+
+      /* =========================================================
+         6. STEP 02 ENGINE — TATAP 30 DETIK (DISTRACTION-FREE)
+         ========================================================= */
+      function loopStep2() {
+        const s2 = state.s2;
+        if (s2.status !== 'running') return;
+
+        const elapsed = s2.elapsedMs + (Date.now() - s2.startTs);
+        const remMs = GAZE_MS - elapsed;
+
+        if (remMs <= 0) {
+          stopLoops();
+          s2.status = 'done';
+          dom.gazeRing.style.strokeDashoffset = String(GAZE_CIRC);
+          dom.body.classList.remove('gaze-immersive');
+          WakeLock.release();
+          AudioSynth.cueComplete();
+          Haptic.tap([40, 70, 60]);
+          renderUI();
+          return;
+        }
+
+        const progress = Math.min(1, elapsed / GAZE_MS);
+        dom.gazeRing.style.strokeDashoffset = (GAZE_CIRC * progress).toFixed(2);
+        setText('s2Count', dom.s2Countdown, `${Math.ceil(remMs / 1000)}d`);
+        state.rafId = requestAnimationFrame(loopStep2);
+      }
+
+      function pauseStep2() {
+        if (state.s2.status !== 'running') return;
+        stopLoops();
+        state.s2.elapsedMs += (Date.now() - state.s2.startTs);
+        state.s2.status = 'paused';
+        dom.body.classList.remove('gaze-immersive');
+        WakeLock.release();
+        renderUI();
+      }
+
+      /* =========================================================
+         7. STEP 03 ENGINE — BELAJAR + JEDA MIKRO 15 DETIK
+         ========================================================= */
+      function showBreakOverlay() {
+        dom.breakOverlay.classList.add('visible');
+        dom.breakOverlay.setAttribute('aria-hidden', 'false');
+      }
+
+      function hideBreakOverlay() {
+        dom.breakOverlay.classList.remove('visible');
+        dom.breakOverlay.setAttribute('aria-hidden', 'true');
+      }
+
+      function startMicroBreak() {
+        const s3 = state.s3;
+        const now = Date.now();
+        if (s3.status === 'studying') {
+          s3.studyElapsedMs += (now - s3.studyStartTs);
+        }
+        s3.status = 'break';
+        s3.breakStartTs = now;
+        s3.sinceBreakMs = 0;
+
+        AudioSynth.cueTransition();
+        Haptic.tap([35, 70, 35]);
+        showBreakOverlay();
+        tickStep3();
+      }
+
+      function finishMicroBreak(counted = true) {
+        const s3 = state.s3;
+        const now = Date.now();
+        if (counted) {
+          s3.breaksDone += 1;
+          AudioSynth.cueSoft();
+          Haptic.tap(30);
+        }
+        hideBreakOverlay();
+        s3.status = 'studying';
+        s3.studyStartTs = now;
+        s3.sinceBreakMs = 0;
+        s3.nextBreakMs = pickBreakIntervalMs();
+        renderUI();
+        tickStep3();
+      }
+
+      function tickStep3() {
+        const s3 = state.s3;
+        const now = Date.now();
+
+        if (s3.status === 'studying') {
+          const delta = now - s3.studyStartTs;
+          const totalMs = s3.studyElapsedMs + delta;
+          const sinceMs = s3.sinceBreakMs + delta;
+
+          if (sinceMs >= s3.nextBreakMs) {
+            startMicroBreak();
+            return;
+          }
+
+          setText('s3Clock', dom.s3Clock, formatMMSS(totalMs / 1000));
+          const ratio = Math.min(1, sinceMs / s3.nextBreakMs);
+          dom.s3ProgressFill.style.transform = `scaleX(${ratio.toFixed(4)})`;
+
+          if (s3.gapMode === 'random') {
+            setText('s3Next', dom.s3NextLabel, 'Jeda otomatis setiap 5–10 menit');
+          } else if (s3.showCountdownText) {
+            const remSec = (s3.nextBreakMs - sinceMs) / 1000;
+            setText('s3Next', dom.s3NextLabel, `Jeda berikutnya dalam ${formatCompactDuration(remSec)}`);
+          } else {
+            setText('s3Next', dom.s3NextLabel, `Interval ${Number(s3.gapMode) / 60} mnt aktif`);
+          }
+          return;
+        }
+
+        if (s3.status === 'break') {
+          const elapsed = now - s3.breakStartTs;
+          const remMs = BREAK_MS - elapsed;
+
+          if (remMs <= 0) {
+            finishMicroBreak(true);
+            return;
+          }
+
+          const progress = Math.min(1, elapsed / BREAK_MS);
+          dom.breakRing.style.strokeDashoffset = (BREAK_CIRC * progress).toFixed(2);
+          setText('brkCount', dom.breakCount, String(Math.ceil(remMs / 1000)));
+        }
+      }
+
+      /* =========================================================
+         8. UI RENDERER
+         ========================================================= */
+      function renderUI() {
+        const step = state.step;
+        dom.btnPrimary.classList.remove('is-running');
+
+        if (step === 1) {
+          const s1 = state.s1;
+          dom.pacePills.classList.toggle('hidden', s1.status !== 'idle' && s1.status !== 'paused_breath');
+          dom.s1Note.classList.toggle('hidden', s1.status !== 'idle');
+
+          if (s1.status === 'idle') {
+            dom.body.classList.remove('tone-sage');
+            setText('s1Phase', dom.s1PhaseLabel, 'SIAP · 31 NAPAS + 15D TAHAN');
+            setText('s1Fig', dom.s1Figure, '0');
+            setText('s1Den', dom.s1Denom, `dari ${BREATH_TARGET}`);
+            dom.btnPrimary.textContent = 'Mulai';
+            dom.btnSecondary.classList.add('hidden');
+          } else if (s1.status === 'breathing' || s1.status === 'holding') {
+            dom.btnPrimary.textContent = 'Jeda';
+            dom.btnPrimary.classList.add('is-running');
+            dom.btnSecondary.textContent = 'Reset';
+            dom.btnSecondary.classList.remove('hidden');
+          } else if (s1.status === 'paused_breath' || s1.status === 'paused_hold') {
+            setText('s1Phase', dom.s1PhaseLabel, 'DIJEDA');
+            dom.btnPrimary.textContent = 'Lanjut';
+            dom.btnSecondary.textContent = 'Reset';
+            dom.btnSecondary.classList.remove('hidden');
+          } else if (s1.status === 'done') {
+            dom.body.classList.add('tone-sage');
+            setText('s1Phase', dom.s1PhaseLabel, 'SELESAI');
+            setText('s1Fig', dom.s1Figure, '31');
+            setText('s1Den', dom.s1Denom, 'napas & tahan selesai');
+            dom.breathCore.style.transform = 'scale(0.75)';
+            dom.btnPrimary.textContent = 'Lanjut ke 02 Tatap →';
+            dom.btnSecondary.textContent = 'Ulang';
+            dom.btnSecondary.classList.remove('hidden');
+          }
+          return;
+        }
+
+        if (step === 2) {
+          const s2 = state.s2;
+          dom.body.classList.remove('tone-sage');
+          dom.s2Config.classList.toggle('hidden', s2.status !== 'idle');
+
+          if (s2.status === 'idle') {
+            setText('s2Label', dom.s2Label, 'FIKSASI VISUAL · 30 DETIK');
+            setText('s2Count', dom.s2Countdown, '30d');
+            dom.btnPrimary.textContent = 'Mulai';
+            dom.btnSecondary.classList.add('hidden');
+          } else if (s2.status === 'running') {
+            dom.btnPrimary.textContent = 'Jeda';
+            dom.btnPrimary.classList.add('is-running');
+            dom.btnSecondary.classList.remove('hidden');
+          } else if (s2.status === 'paused') {
+            setText('s2Label', dom.s2Label, 'DIJEDA');
+            dom.btnPrimary.textContent = 'Lanjut';
+            dom.btnSecondary.textContent = 'Reset';
+            dom.btnSecondary.classList.remove('hidden');
+          } else if (s2.status === 'done') {
+            setText('s2Label', dom.s2Label, 'SELESAI');
+            setText('s2Count', dom.s2Countdown, '0d');
+            dom.btnPrimary.textContent = 'Lanjut ke 03 Belajar →';
+            dom.btnSecondary.textContent = 'Ulang';
+            dom.btnSecondary.classList.remove('hidden');
+          }
+          return;
+        }
+
+        if (step === 3) {
+          const s3 = state.s3;
+          dom.body.classList.remove('tone-sage');
+          const showConfig = s3.status === 'idle' || s3.status === 'paused';
+          dom.s3IdleControls.classList.toggle('hidden', !showConfig);
+          setText('s3Stat', dom.s3Stat, `Jeda selesai: ${s3.breaksDone}`);
+
+          if (s3.status === 'idle') {
+            setText('s3Label', dom.s3Label, 'SESI BELAJAR');
+            setText('s3Clock', dom.s3Clock, '00:00');
+            setText('s3Next', dom.s3NextLabel,
+              s3.gapMode === 'random'
+                ? 'Jeda otomatis setiap 5–10 menit'
+                : `Jeda 15d setiap ${Number(s3.gapMode) / 60} menit`
+            );
+            dom.btnPrimary.textContent = 'Mulai Belajar';
+            dom.btnSecondary.classList.add('hidden');
+          } else if (s3.status === 'studying') {
+            setText('s3Label', dom.s3Label, 'FOKUS AKTIF');
+            dom.btnPrimary.textContent = 'Jeda';
+            dom.btnPrimary.classList.add('is-running');
+            dom.btnSecondary.textContent = 'Reset';
+            dom.btnSecondary.classList.remove('hidden');
+          } else if (s3.status === 'paused') {
+            setText('s3Label', dom.s3Label, 'DIJEDA');
+            dom.btnPrimary.textContent = 'Lanjut';
+            dom.btnSecondary.textContent = 'Reset';
+            dom.btnSecondary.classList.remove('hidden');
+          }
+        }
+      }
+
+      /* =========================================================
+         9. EVENT LISTENERS
+         ========================================================= */
+      dom.btnPrimary.addEventListener('click', () => {
+        AudioSynth.unlock();
+        const now = Date.now();
+
+        if (state.step === 1) {
+          const s1 = state.s1;
+          if (s1.status === 'idle') {
+            stopLoops();
+            s1.status = 'breathing';
+            s1.elapsedMs = 0;
+            s1.startTs = now;
+            WakeLock.acquire();
+            AudioSynth.cueSoft();
+            Haptic.tap(20);
+            renderUI();
+            state.rafId = requestAnimationFrame(loopStep1);
+          } else if (s1.status === 'breathing') {
+            stopLoops();
+            s1.elapsedMs += (now - s1.startTs);
+            s1.status = 'paused_breath';
+            WakeLock.release();
+            renderUI();
+          } else if (s1.status === 'holding') {
+            stopLoops();
+            s1.elapsedMs += (now - s1.startTs);
+            s1.status = 'paused_hold';
+            WakeLock.release();
+            renderUI();
+          } else if (s1.status === 'paused_breath') {
+            stopLoops();
+            s1.status = 'breathing';
+            s1.startTs = now;
+            WakeLock.acquire();
+            renderUI();
+            state.rafId = requestAnimationFrame(loopStep1);
+          } else if (s1.status === 'paused_hold') {
+            stopLoops();
+            s1.status = 'holding';
+            s1.startTs = now;
+            WakeLock.acquire();
+            renderUI();
+            state.rafId = requestAnimationFrame(loopStep1);
+          } else if (s1.status === 'done') {
+            switchStep(2);
+          }
+          return;
+        }
+
+        if (state.step === 2) {
+          const s2 = state.s2;
+          if (s2.status === 'idle') {
+            stopLoops();
+            s2.status = 'running';
+            s2.elapsedMs = 0;
+            s2.startTs = now;
+            dom.body.classList.add('gaze-immersive');
+            WakeLock.acquire();
+            AudioSynth.cueSoft();
+            Haptic.tap(20);
+            renderUI();
+            state.rafId = requestAnimationFrame(loopStep2);
+          } else if (s2.status === 'running') {
+            pauseStep2();
+          } else if (s2.status === 'paused') {
+            stopLoops();
+            s2.status = 'running';
+            s2.startTs = now;
+            dom.body.classList.add('gaze-immersive');
+            WakeLock.acquire();
+            renderUI();
+            state.rafId = requestAnimationFrame(loopStep2);
+          } else if (s2.status === 'done') {
+            switchStep(3);
+          }
+          return;
+        }
+
+        if (state.step === 3) {
+          const s3 = state.s3;
+          if (s3.status === 'idle') {
+            stopLoops();
+            s3.status = 'studying';
+            s3.studyStartTs = now;
+            s3.sinceBreakMs = 0;
+            s3.nextBreakMs = pickBreakIntervalMs();
+            WakeLock.acquire();
+            AudioSynth.cueSoft();
+            Haptic.tap(20);
+            renderUI();
+            tickStep3();
+            state.intervalId = setInterval(tickStep3, 100);
+          } else if (s3.status === 'studying') {
+            stopLoops();
+            const delta = now - s3.studyStartTs;
+            s3.studyElapsedMs += delta;
+            s3.sinceBreakMs += delta;
+            s3.status = 'paused';
+            WakeLock.release();
+            renderUI();
+          } else if (s3.status === 'paused') {
+            stopLoops();
+            s3.status = 'studying';
+            s3.studyStartTs = now;
+            WakeLock.acquire();
+            renderUI();
+            tickStep3();
+            state.intervalId = setInterval(tickStep3, 100);
+          }
+        }
+      });
+
+      dom.btnSecondary.addEventListener('click', () => {
+        stopLoops();
+        WakeLock.release();
+        dom.body.classList.remove('tone-sage', 'gaze-immersive');
+        if (state.step === 1) resetStep1();
+        if (state.step === 2) resetStep2();
+        if (state.step === 3) resetStep3();
+        renderUI();
+      });
+
+      // Tap anywhere during Step 2 distraction-free mode to pause & reveal controls
+      dom.gazeTapArea.addEventListener('click', () => {
+        if (state.step === 2 && state.s2.status === 'running') {
+          pauseStep2();
+        }
+      });
+
+      // Toggle countdown visibility in Step 3
+      dom.s3NextLabel.addEventListener('click', () => {
+        if (state.s3.status === 'studying') {
+          state.s3.showCountdownText = !state.s3.showCountdownText;
+          tickStep3();
+        }
+      });
+
+      // Test 15s Micro-break anytime
+      dom.btnTestBreak.addEventListener('click', () => {
+        AudioSynth.unlock();
+        if (state.s3.status === 'idle') {
+          state.s3.nextBreakMs = pickBreakIntervalMs();
+          WakeLock.acquire();
+          state.intervalId = setInterval(tickStep3, 100);
+        } else if (state.s3.status === 'paused') {
+          WakeLock.acquire();
+          state.intervalId = setInterval(tickStep3, 100);
+        }
+        startMicroBreak();
+      });
+
+      // Skip Micro-break
+      dom.btnSkipBreak.addEventListener('click', () => {
+        if (state.s3.status === 'break') {
+          finishMicroBreak(false);
+        }
+      });
+
+      // Bottom Nav
+      dom.navItems.forEach(item => {
+        item.addEventListener('click', () => {
+          switchStep(Number(item.dataset.step));
+        });
+      });
+
+      // Topbar Toggles
+      dom.btnSound.addEventListener('click', () => {
+        AudioSynth.enabled = !AudioSynth.enabled;
+        dom.btnSound.classList.toggle('active', AudioSynth.enabled);
+        dom.btnSound.setAttribute('aria-pressed', String(AudioSynth.enabled));
+        if (AudioSynth.enabled) AudioSynth.cueSoft();
+      });
+
+      dom.btnVibrate.addEventListener('click', () => {
+        Haptic.enabled = !Haptic.enabled;
+        dom.btnVibrate.classList.toggle('active', Haptic.enabled);
+        dom.btnVibrate.setAttribute('aria-pressed', String(Haptic.enabled));
+        if (Haptic.enabled) Haptic.tap(20);
+      });
+
+      // Pace Pills (Step 1)
+      dom.paceBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          dom.paceBtns.forEach(b => b.classList.remove('selected'));
+          btn.classList.add('selected');
+          state.s1.cycleMs = Number(btn.dataset.ms);
+        });
+      });
+
+      // Gaze Size Pills (Step 2)
+      dom.gazeSizeBtns.forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          dom.gazeSizeBtns.forEach(b => b.classList.remove('selected'));
+          btn.classList.add('selected');
+          dom.gazeAnchor.dataset.size = btn.dataset.size;
+        });
+      });
+
+      // Gaze Style Pills (Step 2)
+      dom.gazeStyleBtns.forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          dom.gazeStyleBtns.forEach(b => b.classList.remove('selected'));
+          btn.classList.add('selected');
+          dom.gazeAnchor.dataset.style = btn.dataset.style;
+        });
+      });
+
+      // Gap Pills (Step 3)
+      dom.gapBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          dom.gapBtns.forEach(b => b.classList.remove('selected'));
+          btn.classList.add('selected');
+          state.s3.gapMode = btn.dataset.gap;
+          if (state.s3.status === 'idle') renderUI();
+        });
+      });
+
+      // Initial render
+      renderUI();
+    })();
+  </script>
+</body>
+</html>
